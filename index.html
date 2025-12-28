@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>radioxtel — Write Freely</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --pink:#ff4f93;
+  --pinkLight:#ffe1ec;
+  --dark:#3a0a1a;
+  --card:#ffffff;
+  --shadow:0 18px 40px rgba(255,79,147,.25);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(135deg,#ffd6e6,#fff0f6);
+  direction:rtl;
+  color:var(--dark);
+}
+header{
+  position:sticky;
+  top:0;
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(10px);
+  padding:14px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.08);
+  z-index:10;
+}
+header h1{
+  margin:0;
+  font-size:20px;
+  color:var(--pink);
+  letter-spacing:.5px;
+}
+header a{
+  text-decoration:none;
+  color:var(--pink);
+  font-weight:700;
+}
+main{
+  max-width:860px;
+  margin:36px auto;
+  padding:0 16px;
+}
+card{
+  background:var(--card);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:28px;
+}
+.title{
+  width:100%;
+  border:none;
+  outline:none;
+  font-size:32px;
+  font-weight:800;
+  margin-bottom:14px;
+  color:var(--pink);
+}
+.editor{
+  min-height:300px;
+  outline:none;
+  font-size:18px;
+  line-height:1.9;
+}
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:20px;
+}
+.toolbar input{
+  flex:1;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid #f3a1c0;
+}
+.toolbar button{
+  padding:10px 18px;
+  border:none;
+  border-radius:10px;
+  background:var(--pink);
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+}
+.toolbar button.secondary{
+  background:#ff86b3;
+}
+.preview{
+  margin-top:34px;
+  display:none;
+  border-top:2px dashed var(--pinkLight);
+  padding-top:24px;
+}
+.preview h2{
+  color:var(--pink);
+  font-size:30px;
+}
+.preview .content{
+  font-size:18px;
+  line-height:1.9;
+}
+.preview img,.preview iframe{
+  max-width:100%;
+  margin:18px 0;
+  border-radius:16px;
+  box-shadow:0 10px 20px rgba(0,0,0,.18);
+}
+footer{
+  text-align:center;
+  margin:40px 0 20px;
+  color:#a34;
+}
+footer a{
+  color:var(--pink);
+  text-decoration:none;
+  font-weight:700;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>radioxtel</h1>
+  <a href="https://t.me/radioxtel" target="_blank">radioxtel</a>
+</header>
+
+<main>
+  <div class="card">
+    <input id="postTitle" class="title" type="text" placeholder="عنوان پست...">
+
+    <div id="editor" class="editor" contenteditable="true">
+اینجا شروع به نوشتن کن...
+    </div>
+
+    <div class="toolbar">
+      <input id="imgUrl" type="text" placeholder="لینک عکس (https://...)">
+      <input id="vidUrl" type="text" placeholder="لینک ویدیو (YouTube/...)">
+      <button onclick="addImage()">افزودن عکس</button>
+      <button onclick="addVideo()" class="secondary">افزودن ویدیو</button>
+      <button onclick="publishPost()">انتشار</button>
+    </div>
+
+    <div id="preview" class="preview">
+      <h2 id="pTitle"></h2>
+      <div id="pContent" class="content"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  ساخته شده با 💖 برای radioxtel |
+  <a href="https://t.me/radioxtel" target="_blank">عضویت در کانال</a>
+</footer>
+
+<script>
+function addImage(){
+  const u=document.getElementById("imgUrl").value.trim();
+  if(u){
+    document.getElementById("editor").innerText += "\n[IMAGE] "+u+"\n";
+    document.getElementById("imgUrl").value="";
+  }
+}
+function addVideo(){
+  const u=document.getElementById("vidUrl").value.trim();
+  if(u){
+    document.getElementById("editor").innerText += "\n[VIDEO] "+u+"\n";
+    document.getElementById("vidUrl").value="";
+  }
+}
+function publishPost(){
+  const title=document.getElementById("postTitle").value.trim();
+  let raw=document.getElementById("editor").innerText.trim();
+  if(!title||!raw){
+    alert("لطفاً عنوان و متن را وارد کن.");
+    return;
+  }
+
+  let html=raw
+    .replace(/\n/g,"<br>")
+    .replace(/\[IMAGE\]\s*(https?:\/\/\S+)/g,'<img src="$1">')
+    .replace(/\[VIDEO\]\s*(https?:\/\/\S+)/g,function(_,url){
+      if(url.includes("youtube")||url.includes("youtu.be")){
+        let id=url.split("v=")[1]||url.split("/").pop();
+        return '<iframe height="360" src="https://www.youtube.com/embed/'+id+'" frameborder="0" allowfullscreen></iframe>';
+      }
+      return '<a href="'+url+'" target="_blank">'+url+'</a>';
+    });
+
+  document.getElementById("pTitle").innerText=title;
+  document.getElementById("pContent").innerHTML=html;
+  document.getElementById("preview").style.display="block";
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+}
+</script>
+
+</body>
+</html>
